@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Concentrate Session Calculator</title>
+<style>
+body {
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+ 
+*, *::before, *::after { box-sizing: border-box; }
+ 
+:root {
+  --green:      #1B3A2F;
+  --green-mid:  #2C5445;
+  --green-pale: #E6EDE9;
+  --white:      #FFFFFF;
+  --cream:      #F8F6F2;
+  --gold:       #C8973A;
+  --sage:       #8FAF97;
+  --pink:       #E8B4B8;
+  --lavender:   #C3B8D8;
+  --text-muted: #6B7A72;
+  --radius:     12px;
+}
+ 
+.calc-card {
+  background: var(--white);
+  border-radius: 16px;
+  padding: 28px 24px 24px;
+  max-width: 520px;
+  margin: 16px auto;
+  box-shadow: 0 2px 16px rgba(27,58,47,0.10);
+  border: 1px solid var(--green-pale);
+}
+ 
+.calc-eyebrow {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--sage);
+  margin: 0 0 6px;
+}
+ 
+.calc-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--green);
+  margin: 0 0 4px;
+  line-height: 1.25;
+}
+ 
+.calc-subtitle {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin: 0 0 22px;
+  line-height: 1.5;
+}
+ 
+/* Budget slider */
+.budget-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+ 
+.budget-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--green);
+  white-space: nowrap;
+}
+ 
+.budget-display {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--green);
+  min-width: 72px;
+  text-align: right;
+}
+ 
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  background: var(--green-pale);
+  border-radius: 99px;
+  outline: none;
+  cursor: pointer;
+  margin: 0 0 20px;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--green);
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(27,58,47,0.25);
+  transition: transform 0.15s;
+}
+input[type="range"]::-webkit-slider-thumb:active {
+  transform: scale(1.2);
+}
+input[type="range"]::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--green);
+  cursor: pointer;
+  border: none;
+  box-shadow: 0 2px 6px rgba(27,58,47,0.25);
+}
+ 
+/* Concentrate type pills */
+.type-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--green);
+  margin: 0 0 8px;
+  display: block;
+}
+ 
+.type-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+ 
+.type-btn {
+  background: var(--cream);
+  border: 2px solid transparent;
+  border-radius: var(--radius);
+  padding: 10px 8px 8px;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.18s, background 0.18s, transform 0.12s;
+  position: relative;
+  outline: none;
+}
+.type-btn:hover {
+  border-color: var(--green-pale);
+  transform: translateY(-1px);
+}
+.type-btn.active {
+  border-color: var(--green);
+  background: var(--green-pale);
+}
+ 
+.type-btn-accent {
+  width: 28px;
+  height: 4px;
+  border-radius: 99px;
+  margin-bottom: 7px;
+}
+.type-btn-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--green);
+  line-height: 1.2;
+  display: block;
+}
+.type-btn-price {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 2px;
+  display: block;
+}
+ 
+/* Results */
+.results-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+ 
+.result-box {
+  background: var(--green);
+  border-radius: var(--radius);
+  padding: 16px 14px;
+  text-align: center;
+}
+ 
+.result-number {
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--white);
+  line-height: 1;
+  display: block;
+  transition: opacity 0.2s;
+}
+.result-number.flash {
+  opacity: 0.3;
+}
+ 
+.result-unit {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.6);
+  margin-top: 4px;
+  display: block;
+}
+ 
+/* Session dots */
+.dots-section {
+  background: var(--cream);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+}
+ 
+.dots-header {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin: 0 0 10px;
+}
+ 
+.dots-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-height: 28px;
+}
+ 
+.dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--green);
+  opacity: 0;
+  transform: scale(0);
+  transition: opacity 0.25s, transform 0.25s;
+}
+ 
+.dots-note {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin: 9px 0 0;
+  line-height: 1.5;
+}
+.dots-note strong {
+  color: var(--green);
+  font-weight: 600;
+}
+ 
+/* Disclaimer */
+.calc-disclaimer {
+  font-size: 10.5px;
+  color: var(--text-muted);
+  margin: 14px 0 0;
+  line-height: 1.55;
+  text-align: center;
+}
+</style>
+</head>
+<body>
+ 
+<div class="calc-card" id="calcCard">
+  <p class="calc-eyebrow">Interactive Tool</p>
+  <h2 class="calc-title">How Far Does Your Budget Go?</h2>
+  <p class="calc-subtitle">Drag the slider to your monthly concentrate budget, then pick your preferred type to see exactly how many sessions you get.</p>
+ 
+  <!-- Budget slider -->
+  <div class="budget-row">
+    <span class="budget-label">Monthly budget</span>
+    <span class="budget-display" id="budgetDisplay">$210</span>
+  </div>
+  <input type="range" id="budgetSlider" min="50" max="500" step="5" value="210" aria-label="Monthly budget">
+ 
+  <!-- Concentrate type selector -->
+  <span class="type-label">Choose your concentrate</span>
+  <div class="type-grid" role="group" aria-label="Concentrate type">
+    <button class="type-btn" data-price="25"  data-accent="#8FAF97"  data-index="0">
+      <div class="type-btn-accent" style="background:#8FAF97;"></div>
+      <span class="type-btn-name">Budget Badder</span>
+      <span class="type-btn-price">~$25/g</span>
+    </button>
+    <button class="type-btn active" data-price="45"  data-accent="#1B3A2F" data-index="1">
+      <div class="type-btn-accent" style="background:#1B3A2F;"></div>
+      <span class="type-btn-name">Mid-Tier Badder</span>
+      <span class="type-btn-price">~$45/g</span>
+    </button>
+    <button class="type-btn" data-price="80"  data-accent="#C3B8D8" data-index="2">
+      <div class="type-btn-accent" style="background:#C3B8D8;"></div>
+      <span class="type-btn-name">Hash Rosin</span>
+      <span class="type-btn-price">~$80/g</span>
+    </button>
+    <button class="type-btn" data-price="85"  data-accent="#E8B4B8" data-index="3">
+      <div class="type-btn-accent" style="background:#E8B4B8;"></div>
+      <span class="type-btn-name">Live Rosin Badder</span>
+      <span class="type-btn-price">~$85/g</span>
+    </button>
+  </div>
+ 
+  <!-- Results -->
+  <div class="results-row">
+    <div class="result-box">
+      <span class="result-number" id="gramsResult">4.7</span>
+      <span class="result-unit">grams</span>
+    </div>
+    <div class="result-box">
+      <span class="result-number" id="sessionResult">47</span>
+      <span class="result-unit">sessions</span>
+    </div>
+  </div>
+ 
+  <!-- Dot visualiser -->
+  <div class="dots-section">
+    <p class="dots-header">Your sessions this month</p>
+    <div class="dots-wrap" id="dotsWrap" aria-label="Session visualiser"></div>
+    <p class="dots-note" id="dotsNote">Each dot = 1 session at <strong>0.1g</strong>. At <strong id="noteType">mid-tier badder ($45/g)</strong>, your $<span id="noteBudget">210</span> buys approximately <strong id="noteSessions">47</strong> sessions.</p>
+  </div>
+ 
+  <p class="calc-disclaimer">Must be 21+ to purchase. For adults only. Results are estimates based on a standard 0.1g serving and typical market pricing.</p>
+</div>
+ 
+<script>
+(function () {
+  var slider       = document.getElementById('budgetSlider');
+  var budgetDisplay = document.getElementById('budgetDisplay');
+  var gramsEl      = document.getElementById('gramsResult');
+  var sessionEl    = document.getElementById('sessionResult');
+  var dotsWrap     = document.getElementById('dotsWrap');
+  var dotsNote     = document.getElementById('dotsNote');
+  var noteType     = document.getElementById('noteType');
+  var noteBudget   = document.getElementById('noteBudget');
+  var noteSessions = document.getElementById('noteSessions');
+  var typeBtns     = document.querySelectorAll('.type-btn');
+ 
+  var state = { budget: 210, price: 45, label: 'mid-tier badder ($45/g)' };
+  var dotTimeout = null;
+  var MAX_DOTS = 60;
+ 
+  function calcSessions(budget, price) {
+    var grams    = budget / price;
+    var sessions = Math.floor(grams / 0.1);
+    return { grams: grams, sessions: sessions };
+  }
+ 
+  function formatGrams(g) {
+    return g < 10 ? g.toFixed(1) : Math.round(g);
+  }
+ 
+  function flashNumber(el, newVal) {
+    el.classList.add('flash');
+    setTimeout(function () {
+      el.textContent = newVal;
+      el.classList.remove('flash');
+    }, 160);
+  }
+ 
+  function buildDots(sessions) {
+    // Clear existing dots
+    while (dotsWrap.firstChild) { dotsWrap.removeChild(dotsWrap.firstChild); }
+ 
+    var shown = Math.min(sessions, MAX_DOTS);
+    for (var i = 0; i < shown; i++) {
+      var d = document.createElement('div');
+      d.className = 'dot';
+      dotsWrap.appendChild(d);
+    }
+    // If capped, add a "+N more" label
+    if (sessions > MAX_DOTS) {
+      var more = document.createElement('span');
+      more.style.cssText = 'font-size:11px;color:#6B7A72;align-self:center;margin-left:2px;';
+      more.textContent = '+' + (sessions - MAX_DOTS) + ' more';
+      dotsWrap.appendChild(more);
+    }
+ 
+    // Stagger reveal
+    var dots = dotsWrap.querySelectorAll('.dot');
+    dots.forEach(function (dot, idx) {
+      setTimeout(function () {
+        dot.style.opacity  = '1';
+        dot.style.transform = 'scale(1)';
+      }, idx * 14);
+    });
+  }
+ 
+  function update() {
+    var res = calcSessions(state.budget, state.price);
+    budgetDisplay.textContent = '$' + state.budget;
+    flashNumber(gramsEl,   formatGrams(res.grams));
+    flashNumber(sessionEl, res.sessions);
+ 
+    noteType.textContent     = state.label;
+    noteBudget.textContent   = state.budget;
+    noteSessions.textContent = res.sessions;
+ 
+    clearTimeout(dotTimeout);
+    dotTimeout = setTimeout(function () { buildDots(res.sessions); }, 120);
+ 
+    sendHeight();
+  }
+ 
+  // Slider interaction
+  slider.addEventListener('input', function () {
+    state.budget = parseInt(this.value, 10);
+    update();
+  });
+ 
+  // Type button interaction
+  typeBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      typeBtns.forEach(function (b) { b.classList.remove('active'); });
+      this.classList.add('active');
+      state.price = parseFloat(this.dataset.price);
+      state.label = this.querySelector('.type-btn-name').textContent.toLowerCase()
+                  + ' (' + this.querySelector('.type-btn-price').textContent.trim() + ')';
+      update();
+    });
+  });
+ 
+  // Auto-height for Shopify iframe embed
+  function sendHeight() {
+    var h = document.getElementById('calcCard').getBoundingClientRect().bottom
+            + window.scrollY + 32;
+    try {
+      window.parent.postMessage({ type: 'setHeight', height: Math.ceil(h) }, '*');
+    } catch (e) {}
+  }
+ 
+  if (window.ResizeObserver) {
+    new ResizeObserver(sendHeight).observe(document.getElementById('calcCard'));
+  }
+  window.addEventListener('load', sendHeight);
+ 
+  // Init
+  update();
+}());
+</script>
+</body>
+</html>
